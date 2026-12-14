@@ -224,7 +224,7 @@ def configure_features(
          fdo_context.propeller_optimize_info.ld_profile != None)
     )
 
-    if branch_fdo_provider != None and cpp_configuration.compilation_mode() == "opt":
+    if branch_fdo_provider != None:
         if ((branch_fdo_provider.branch_fdo_mode == "llvm_fdo" or
              branch_fdo_provider.branch_fdo_mode == "llvm_cs_fdo") and
             feature_names.FDO_OPTIMIZE not in all_unsupported_features_set):

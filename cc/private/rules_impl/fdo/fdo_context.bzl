@@ -40,8 +40,8 @@ def _create_fdo_context(
         _proto_profile):
     """Creates FDO context when it should be available.
 
-    When `-c opt` is used it parses values of FDO related flags, processes the
-    input Files and return Files ready to be used for FDO.
+    Process FDO inputs in opt mode or when --fdo_profile selects a profile
+    explicitly. The toolchain determines the optimization level in each mode.
 
     Args:
       ctx: (SubruleContext) used to create actions and obtain configuration
@@ -70,7 +70,7 @@ def _create_fdo_context(
       - memprof_profile_artifact (File)
     """
     cpp_config = ctx.fragments.cpp
-    if cpp_config.compilation_mode() != "opt":
+    if cpp_config.compilation_mode() != "opt" and not _fdo_profile:
         return struct()
 
     llvm_profdata_env = {}

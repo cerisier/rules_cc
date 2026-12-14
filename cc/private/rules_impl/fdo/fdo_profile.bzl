@@ -37,8 +37,11 @@ fdo_profile = rule(
     implementation = _impl,
     doc = """
 
-<p>Represents an FDO profile that is in the workspace.
-Example:</p>
+<p>Represents an FDO profile in the workspace. On Bazel 9 and later,
+<code>--fdo_profile</code> selects this profile in all compilation modes.
+The toolchain determines the optimization level.</p>
+
+<p>Example:</p>
 
 <pre><code class="lang-starlark">
 fdo_profile(

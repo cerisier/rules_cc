@@ -22,7 +22,7 @@ load("//cc:cc_binary.bzl", "cc_binary")
 load("//cc/toolchains:fdo_profile.bzl", "fdo_profile")
 load("//tests/cc/testutil:cc_analysis_test.bzl", "cc_analysis_test")
 
-def _test_fdo_profile_action_graph(name, **kwargs):
+def _test_fdo_profile_action_graph(name, compilation_mode = "opt", **kwargs):
     util.helper_target(
         cc_binary,
         name = name + "/foo",
@@ -67,7 +67,7 @@ def _test_fdo_profile_action_graph(name, **kwargs):
                     name = name,
                 ),
             ),
-            "//command_line_option:compilation_mode": "opt",
+            "//command_line_option:compilation_mode": compilation_mode,
         },
         **kwargs
     )
@@ -114,10 +114,17 @@ def _test_fdo_profile_action_graph_impl(env, targets):
             "{package}/_objs/{name}/foo.o",
         ).inputs().not_contains(profdata.short_path)
 
+def _test_fdo_profile_fastbuild(name, **kwargs):
+    _test_fdo_profile_action_graph(name, compilation_mode = "fastbuild", **kwargs)
+
+def _test_fdo_profile_dbg(name, **kwargs):
+    _test_fdo_profile_action_graph(name, compilation_mode = "dbg", **kwargs)
+
 def cc_binary_fdo_tests(name):
-    test_suite(
-        name = name,
-        tests = [
-            _test_fdo_profile_action_graph,
-        ],
-    )
+    tests = [_test_fdo_profile_action_graph]
+    if bazel_features.cc.cc_common_is_in_rules_cc:
+        tests.extend([
+            _test_fdo_profile_fastbuild,
+            _test_fdo_profile_dbg,
+        ])
+    test_suite(name = name, tests = tests)
